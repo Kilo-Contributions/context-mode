@@ -37,3 +37,16 @@ test("large prefix and uncut string retain exact output", () => {
     assert.deepEqual(bounded(s, cap), reference(s, cap));
   }
 });
+
+test("explicit UTF-8 boundaries independent of pseudo-random corpus", () => {
+  const vectors = ["é", "中", "🎮", "\ud800", "\udc00", "\ud800\udc00",
+    "\udc00\ud800", "a\ud800b", "a\udc00b", "\u0301", "\ufeff",
+    "xé中🎮y", "\u0000🎮\r\n"];
+  for (const vector of vectors) {
+    for (const text of [vector, "x" + vector + "y"]) {
+      for (let cap = 0; cap <= Buffer.byteLength(text, "utf8") + 1; cap++) {
+        assert.deepEqual(bounded(text, cap), reference(text, cap), JSON.stringify({text, cap}));
+      }
+    }
+  }
+});
